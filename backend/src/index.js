@@ -159,6 +159,24 @@ app.get("/history", (req, res) => {
   }
 });
 
+// Clear history
+app.post("/clear-history", (req, res) => {
+  try {
+    const conversationId = getOrCreateDefaultConversation();
+
+    const {db} = require("./db");
+
+    db.prepare(
+      "DELETE FROM messages WHERE conversation_id = ?"
+    ).run(conversationId);
+
+    res.json({ success : true });
+  } catch (err) {
+    console.error("Clear history error:", err);
+    res.status(500).json({ success : false });
+  }
+})
+
 
 // Start HTTP server
 app.listen(PORT, () => {

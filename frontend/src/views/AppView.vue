@@ -1,6 +1,6 @@
 <script setup>
 // Core Vue APIs
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch, nextTick } from "vue";
 
 // UI components
 import ChatMessages from "../components/ChatMessages.vue";
@@ -18,6 +18,21 @@ const defaultGreeting = {
   content: "Hi, I'm your Persona3D prototype. Say hi!",
 };
 
+// 1. Create a ref to link to the HTML element
+const chatContainer = ref(null);
+
+// 2. Watch the messages array. When it changes, scroll down.
+watch(
+  messages,
+  async () => {
+    // Wait for DOM to update
+    await nextTick();
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
+    }
+  },
+  { deep: true }
+);
 
 // Flags for async state
 const isSending = ref(false);   // true while waiting for backend reply
@@ -34,6 +49,7 @@ const checkBackend = async () => {
   }
 };
 
+// History section
 const loadHistory = async () => {
   try {
     // Ask backend for recent messages from default conversation
@@ -57,6 +73,24 @@ const loadHistory = async () => {
     messages.value = [defaultGreeting];
   }
 };
+
+const clearChatHistory = async() => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete the chat history?"
+  );
+  if (!confirmed)  return;
+
+  try {
+    await fetch("http://localhost:3000/clear-history", {
+      method: "POST"
+    });
+  
+  // Reset UI to default greeting
+  messages.value = [defaultGreeting];
+  } catch(err) {
+    console.error("Failed to clear chat history:", err);
+  }
+}
 
 
 
@@ -155,7 +189,7 @@ onMounted(() => {
     <!-- Top bar: title + backend status -->
     <header class="app-header">
       <div class="logo">
-        <span class="dot" />
+        <span class="dot"></span> 
         <span>Persona3D Lab</span>
       </div>
 
@@ -183,7 +217,11 @@ onMounted(() => {
       <!-- RIGHT: chat panel -->
       <section class="chat-panel">
         <div class="chat-header">
-          Chat
+          <!-- <span> Chat </span> -->
+           Chat
+
+
+          <div class="chat-action">
           <!-- Show thinking/speaking state next to title -->
           <span v-if="isSending" class="typing-indicator">
             Persona is thinking…
@@ -191,9 +229,14 @@ onMounted(() => {
           <span v-else-if="isSpeaking" class="typing-indicator">
             Persona is speaking…
           </span>
+
+          <button class="clear-btn" @click="clearChatHistory">
+            Clear chat
+          </button>
+          </div>
         </div>
 
-        <div class="chat-messages">
+        <div class="chat-messages" ref="chatContainer">
           <!-- Message list (user + assistant bubbles) -->
           <ChatMessages :messages="messages" />
         </div>
@@ -214,10 +257,12 @@ onMounted(() => {
 }
 
 /* Page layout */
+/* Make the whole app lock to viewport height */
 .app-page {
-  min-height: 100vh;
+  height: 100vh;      /* <-- change from min-height to height */
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 /* Top header bar */
@@ -265,18 +310,24 @@ onMounted(() => {
 }
 
 /* Main two-column layout */
+/* Allow the main grid to shrink inside the viewport */
 .app-main {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+  grid-template-rows: 1fr;   /* ✅ key: lock to one row only */
   gap: 1px;
   min-height: 0;
 }
 
 /* Shared padding for both panels */
-.avatar-panel,
-.chat-panel {
-  padding: 1rem;
+/* Allow panels to shrink */
+.chat-panel,
+.avatar-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;   /* ✅ prevents padding from causing overflow */
 }
 
 /* Left: avatar panel layout */
@@ -310,19 +361,47 @@ onMounted(() => {
 .chat-panel {
   display: flex;
   flex-direction: column;
+
+  overflow: hidden;
 }
 
 .chat-header {
   font-weight: 600;
   margin-bottom: 0.75rem;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 /* Scrollable message area */
+/* Most important: allow the scroll box to shrink instead of growing page */
 .chat-messages {
   flex: 1;
-  border-radius: 0.75rem;
-  border: 1px solid #1f2933;
-  padding: 0.75rem;
-  overflow-y: auto;
+  min-height: 0;      /* <-- add */
+  overflow-y: auto;   /* already have */
 }
+
+/* Clear button */
+.chat-action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.clear-btn {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #374151;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  color: #f87171;
+  border-color: #f87171;
+}
+
 </style>
