@@ -92,10 +92,12 @@ const clearChatHistory = async() => {
   }
 }
 
-
+const voiceEnabled = ref(true); // Toggle flag
 
 // Simple browser TTS wrapper (no external API)
 const speak = (text) => {
+  if (!voiceEnabled.value) return;
+
   // Guard for unsupported browsers
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     console.warn("speechSynthesis not supported in this browser.");
@@ -229,6 +231,9 @@ onMounted(() => {
           <span v-else-if="isSpeaking" class="typing-indicator">
             Persona is speaking…
           </span>
+                  <button class="small-btn" @click="voiceEnabled = !voiceEnabled">
+          {{ voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF" }}
+        </button>
 
           <button class="clear-btn" @click="clearChatHistory">
             Clear chat

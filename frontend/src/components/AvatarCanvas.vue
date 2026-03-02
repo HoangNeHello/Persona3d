@@ -1,132 +1,77 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, ref } from "vue";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 
 const props = defineProps({
-  talking: {
-    type: Boolean,
-    default: false,
-  },
+  talking: Boolean,
 });
 
-const container = ref(null);
-
-let renderer;
-let scene;
-let camera;
-let animationId;
-
-const initScene = () => {
-  const width = container.value.clientWidth;
-  const height = container.value.clientHeight;
-
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color("#020617");
-
-  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-  camera.position.set(0, 1.5, 4);
-
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(window.devicePixelRatio || 1);
-
-  container.value.appendChild(renderer.domElement);
-
-  // simple cube as "avatar"
-  const geometry = new THREE.BoxGeometry(1.4, 2, 0.6);
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x4f46e5,
-    metalness: 0.1,
-    roughness: 0.6,
-  });
-  const avatar = new THREE.Mesh(geometry, material);
-  avatar.position.y = -0.1;
-  scene.add(avatar);
-
-
-  // ground
-  const groundGeo = new THREE.CircleGeometry(3, 64);
-  const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x111827,
-  });
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -1.1;
-  scene.add(ground);
-
-  // lights
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x111111, 0.7);
-  scene.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
-  dirLight.position.set(2, 4, 3);
-  scene.add(dirLight);
-
-  // animation loop
-  const animate = () => {
-    animationId = requestAnimationFrame(animate);
-
-    // idle rotation
-    avatar.rotation.y += 0.01;
-
-    // simple "talking" bob
-    if (props.talking) {
-      const t = performance.now() / 200;
-      avatar.position.y = -0.1 + Math.sin(t) * 0.05;
-    } else {
-      avatar.position.y = -0.1;
-    }
-
-    renderer.render(scene, camera);
-  };
-
-  animate();
-
-  const handleResize = () => {
-    if (!container.value) return;
-    const w = container.value.clientWidth;
-    const h = container.value.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  };
-
-  window.addEventListener("resize", handleResize);
-
-  // store on instance to clean up later
-  container.value.__threeCleanup = () => {
-    window.removeEventListener("resize", handleResize);
-  };
-};
+const canvasRef = ref(null);
 
 onMounted(() => {
-  if (container.value) {
-    initScene();
-  }
-});
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0f19);
 
-onBeforeUnmount(() => {
-  if (animationId) cancelAnimationFrame(animationId);
-  if (renderer) {
-    renderer.dispose();
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    canvasRef.value.clientWidth / canvasRef.value.clientHeight,
+    0.1,
+    100
+  );
+  camera.position.set(0, 1.5, 3);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(
+    canvasRef.value.clientWidth,
+    canvasRef.value.clientHeight
+  );
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
+
+  canvasRef.value.appendChild(renderer.domElement);
+
+  // Lights
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+  dirLight.position.set(2, 4, 2);
+  scene.add(dirLight);
+
+  // Load model
+  const loader = new GLTFLoader();
+  let mixer;
+
+  loader.load("/models/security_guard__rigged_3d_model.glb", (gltf) => {
+    const model = gltf.scene;
+
+    // scaling (adjust number if needed)
+    model.scale.set(1.4, 1.4, 1.4);
+    // place feet on ground
+    model.position.set(0, 0, 0);
+    scene.add(model);
+
+    // Play first animation (idle)
+    if (gltf.animations.length) {
+      mixer = new THREE.AnimationMixer(model);
+      const action = mixer.clipAction(gltf.animations[0]);
+      action.play();
+    }
+  });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (mixer) mixer.update(clock.getDelta());
+    renderer.render(scene, camera);
   }
-  if (container.value && container.value.__threeCleanup) {
-    container.value.__threeCleanup();
-  }
+
+  animate();
 });
 </script>
 
 <template>
-  <div ref="container" class="avatar-canvas"></div>
+  <div ref="canvasRef" style="width: 100vw; height: 100vh;"></div>
 </template>
-
-<style scoped>
-.avatar-canvas {
-  width: 100%;
-  height: 100%;
-  border-radius: 1rem;
-  border: 1px solid #1f2937;
-  overflow: hidden;
-  background: radial-gradient(circle at top, #111827, #020617);
-}
-</style>
