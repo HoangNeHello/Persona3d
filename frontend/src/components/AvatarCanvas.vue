@@ -75,3 +75,15 @@ onMounted(() => {
 <template>
   <div ref="canvasRef" style="width: 100vw; height: 100vh;"></div>
 </template>
+
+<style scoped>
+.avatar-canvas {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-radius: 1rem;
+  border: 1px solid #1f2937;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #111827, #020617);
+}
+</style>

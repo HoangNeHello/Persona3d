@@ -39,10 +39,12 @@ const isSending = ref(false);   // true while waiting for backend reply
 const isSpeaking = ref(false);  // true while TTS is speaking
 
 // Ping backend /health to check server status
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 const checkBackend = async () => {
   backendStatus.value = "checking";
   try {
-    const res = await fetch("http://localhost:3000/health");
+    const res = await fetch(`${API_URL}/health`);
     backendStatus.value = res.ok ? "ok" : "error";
   } catch (e) {
     backendStatus.value = "error";
@@ -53,7 +55,7 @@ const checkBackend = async () => {
 const loadHistory = async () => {
   try {
     // Ask backend for recent messages from default conversation
-    const res = await fetch("http://localhost:3000/history");
+    const res = await fetch(`${API_URL}/history`);
     if (!res.ok) throw new Error("Failed to load history");
     const data = await res.json();
 
@@ -81,7 +83,7 @@ const clearChatHistory = async() => {
   if (!confirmed)  return;
 
   try {
-    await fetch("http://localhost:3000/clear-history", {
+    await fetch(`${API_URL}/clear-history`, {
       method: "POST"
     });
   
@@ -135,7 +137,7 @@ const handleSendMessage = async (text) => {
 
   try {
     // Call backend /chat endpoint with full message history
-    const res = await fetch("http://localhost:3000/chat", {
+    const res = await fetch(`${API_URL}/chat`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
