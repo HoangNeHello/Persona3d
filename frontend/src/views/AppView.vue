@@ -348,6 +348,7 @@ onMounted(() => {
 .avatar-wrapper {
   width: 100%;
   max-width: 420px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
