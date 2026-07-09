@@ -143,3 +143,8 @@ vite.config.ts.timestamp-*
 
 # Vercel recovery code
 recovery-code.txt
+
+# Claude Code skills
+.claude/
+.agents/
+skills-lock.json
