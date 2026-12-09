@@ -50,18 +50,23 @@ onMounted(() => {
   const loader = new GLTFLoader();
   let mixer;
   let modelMeshes = [];
+  // Add motion to the bones
+  let spineBone, headBone;
 
   loader.load(
     "/models/security_guard__rigged_3d_model.glb",
     (gltf) => {
       const model = gltf.scene;
-      model.scale.set(1.4, 1.4, 1.4);
+      model.scale.set(1, 1, 1);
       model.position.set(0, 0, 0);
       scene.add(model);
       modelRef.value = model;
 
       model.traverse((child) => {
         if (child.isMesh) modelMeshes.push(child);
+
+        // Get the bones' names
+        if (child.isBone) console.log(child.name);
       });
 
       if (gltf.animations.length) {

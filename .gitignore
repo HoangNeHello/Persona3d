@@ -148,3 +148,8 @@ recovery-code.txt
 .claude/
 .agents/
 skills-lock.json
+
+# Database
+*.db 
+*.db-shm
+*.db-wal

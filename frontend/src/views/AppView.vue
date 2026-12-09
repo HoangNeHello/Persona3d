@@ -213,7 +213,6 @@ onMounted(() => {
           <AvatarCanvas :talking="isSpeaking" />
           <div class="avatar-caption">
             <h2>Persona Avatar</h2>
-            <p>Level 2: simple talking animation driven by TTS.</p>
           </div>
         </div>
       </section>
