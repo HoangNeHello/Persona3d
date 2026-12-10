@@ -10,7 +10,7 @@ Persona3D is built in five levels, from a static 3D avatar to a fully interactiv
 | :---: | --- | --- | :---: |
 | 1 | Basic Avatar | Display a 3D character using Three.js | ✅ Done |
 | 2 | Talking Avatar | Connect chat responses to browser TTS and animate the avatar while speaking | 🟡 Partially done |
-| 3 | Realistic Animation | Idle animations, blinking, breathing, head movement and facial expressions | ⬜ Not started |
+| 3 | Realistic Animation | Idle animations, blinking, breathing, head movement and facial expressions | 🟡 Partially done |
 | 4 | Interactive Persona | Make the avatar react to conversations and user interactions | ⬜ Not started |
 | 5 | Advanced Persona | More natural voice, lip-sync, emotions and personality | ⬜ Not started |
 
