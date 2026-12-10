@@ -95,6 +95,9 @@ const clearChatHistory = async() => {
 }
 
 const voiceEnabled = ref(true); // Toggle flag
+// Voices option
+const voices = ref([]);
+const selectedVoice = ref("Google US English");
 
 // Simple browser TTS wrapper (no external API)
 const speak = (text) => {
@@ -110,6 +113,13 @@ const speak = (text) => {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
+
+  // Applying voices choice
+  const voice = voices.value.find((v) => v.name === selectedVoice.value);
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
 
   // Update speaking flag for UI + avatar animation
   utterance.onstart = () => {
@@ -184,6 +194,11 @@ const handleSendMessage = async (text) => {
 onMounted(() => {
   checkBackend();
   loadHistory();
+
+  // Get the voices
+  const loadVoices = () => (voices.value = window.speechSynthesis.getVoices());
+  loadVoices();                                        // if already loaded
+  window.speechSynthesis.onvoiceschanged = loadVoices; // if they arrive later
 });
 
 </script>
@@ -232,6 +247,12 @@ onMounted(() => {
           <span v-else-if="isSpeaking" class="typing-indicator">
             Persona is speaking…
           </span>
+          <!-- Voices option -->
+          <select v-model="selectedVoice">
+            <option v-for="v in voices" :key="v.voiceURI" :value="v.name">
+              {{ v.name }} ({{ v.lang }})
+            </option>
+          </select>
                   <button class="small-btn" @click="voiceEnabled = !voiceEnabled">
           {{ voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF" }}
         </button>
