@@ -28,10 +28,10 @@ Persona3D is built in five levels, from a static 3D avatar to a fully interactiv
 
 - [x] Assistant replies are spoken with the browser's `speechSynthesis`
 - [x] Voice on/off toggle
-- [x] Avatar bobs up and down while speaking
-- [ ] Animation playback follows the speaking state (the `timeScale` change currently applies only after a click)
-- [ ] Dedicated talking animation (currently only the model's first clip plays)
-- [ ] Voice, language and speech-rate selection
+- [x] ~~Avatar bobs up and down while speaking~~ Replaced by a head nod on each spoken word
+- [ ] ~~Animation playback follows the speaking state (the `timeScale` change currently applies only after a click)~~ Not needed, the word covers it
+- [ ] ~~Dedicated talking animation (currently only the model's first clip plays)~~
+- [x] Voice, language and speech-rate selection
 
 ## Level 3 – Realistic Animation ⬜
 

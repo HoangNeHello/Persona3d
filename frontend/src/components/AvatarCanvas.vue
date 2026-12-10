@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
@@ -7,6 +7,7 @@ import { SplitNode } from "three/webgpu";
 
 const props = defineProps({
   talking: Boolean,
+  wordCount: Number,
 });
 
 const canvasRef = ref(null);
@@ -51,10 +52,16 @@ onMounted(() => {
   const loader = new GLTFLoader();
   let mixer;
   let modelMeshes = [];
+
   // Add motion to the bones
   let spineBone, headBone;
   let breath = 0; // For the spine
   let headTurn = 0; // For the head
+
+  // Nodding animation
+  let nod = 0; // Offset currently applied to the head
+  let nodStrength = 0; // Jumps to 1 on each word, then fades
+  watch(() => props.wordCount, () => (nodStrength = 1));
 
   loader.load(
     "/models/security_guard__rigged_3d_model.glb",
@@ -113,24 +120,28 @@ onMounted(() => {
     // Remove last frame's offset
     if (spineBone) spineBone.rotation.x -= breath;
     if (headBone) headBone.rotation.y -= headTurn;
+    if (headBone) headBone.rotation.x -= nod;
 
     if (mixer) mixer.update(delta);
 
     // Add this frame's offset
     breath = Math.sin(elapsed * 1.5) * 0.01; // One breath every 4 seconds
     headTurn = Math.sin(elapsed * 0.5) * 0.08; // Turn head over roughly 12 seconds
+    nodStrength *= Math.exp(-delta * 10); nod = nodStrength * 0.08; // Fades out quickly
+    
 
     if (spineBone) spineBone.rotation.x += breath;
-    if (headBone) headBone.rotation.y += headTurn;
+    if (headBone) headBone.rotation.y += headTurn; // Human: nod the head
+    if (headBone) headBone.rotation.x += nod; else if (modelRef.value) modelRef.value.position.y = nod; // No head bone: Twitch the whole body
 
     // Bob up and down while talking
-    if (modelRef.value) {
-      if (props.talking) {
-        modelRef.value.position.y = Math.sin(elapsed * 12) * 0.04;
-      } else {
-        modelRef.value.position.y = 0;
-      }
-    }
+    // if (modelRef.value) {
+    //   if (props.talking) {
+    //     modelRef.value.position.y = Math.sin(elapsed * 12) * 0.04;
+    //   } else {
+    //     modelRef.value.position.y = 0;
+    //   }
+    // }
 
     renderer.render(scene, camera);
   }
