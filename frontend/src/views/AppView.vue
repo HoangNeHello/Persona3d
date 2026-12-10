@@ -37,6 +37,7 @@ watch(
 // Flags for async state
 const isSending = ref(false);   // true while waiting for backend reply
 const isSpeaking = ref(false);  // true while TTS is speaking
+const wordCount = ref(0);
 
 // Ping backend /health to check server status
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -95,6 +96,9 @@ const clearChatHistory = async() => {
 }
 
 const voiceEnabled = ref(true); // Toggle flag
+// Voices option
+const voices = ref([]);
+const selectedVoice = ref("Google US English");
 
 // Simple browser TTS wrapper (no external API)
 const speak = (text) => {
@@ -110,6 +114,17 @@ const speak = (text) => {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
+
+  // Applying voices choice
+  const voice = voices.value.find((v) => v.name === selectedVoice.value);
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
+  // Check the index of each word
+  utterance.onboundary = (e) => {
+    if (e.name === "word") wordCount.value++;
+  };
 
   // Update speaking flag for UI + avatar animation
   utterance.onstart = () => {
@@ -184,6 +199,11 @@ const handleSendMessage = async (text) => {
 onMounted(() => {
   checkBackend();
   loadHistory();
+
+  // Get the voices
+  const loadVoices = () => (voices.value = window.speechSynthesis.getVoices());
+  loadVoices();                                        // if already loaded
+  window.speechSynthesis.onvoiceschanged = loadVoices; // if they arrive later
 });
 
 </script>
@@ -209,8 +229,8 @@ onMounted(() => {
       <!-- LEFT: 3D avatar area -->
       <section class="avatar-panel">
         <div class="avatar-wrapper">
-          <!-- talking prop drives cube animation -->
-          <AvatarCanvas :talking="isSpeaking" />
+          <!-- talking prop drives animation -->
+          <AvatarCanvas :talking="isSpeaking" :wordCount="wordCount"/>
           <div class="avatar-caption">
             <h2>Persona Avatar</h2>
           </div>
@@ -232,6 +252,12 @@ onMounted(() => {
           <span v-else-if="isSpeaking" class="typing-indicator">
             Persona is speaking…
           </span>
+          <!-- Voices option -->
+          <select v-model="selectedVoice">
+            <option v-for="v in voices" :key="v.voiceURI" :value="v.name">
+              {{ v.name }} ({{ v.lang }})
+            </option>
+          </select>
                   <button class="small-btn" @click="voiceEnabled = !voiceEnabled">
           {{ voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF" }}
         </button>
