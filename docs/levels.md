@@ -48,7 +48,7 @@ That means breathing and head movement can be done with the bones, but real blin
 **Plan**
 
 - [ ] Idle: keep the `idle` clip playing, and blend between idle and talking instead of switching abruptly
-- [ ] Breathing: a slow sine motion on the spine bones
+- [x] Breathing: a slow sine motion on the spine bones
 - [ ] Head movement: small random head turns and tilts (stronger while speaking)
 - [ ] Decide on a model with face blendshapes (needed for the next two items)
 - [ ] Blinking: random blinks every 3-6 seconds

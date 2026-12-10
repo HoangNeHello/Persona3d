@@ -68,17 +68,6 @@ cd frontend && npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173). The login is a placeholder, so any input works.
 
-## Configuration
-
-| Variable | Where | Description | Default |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | backend | Postgres connection string | none (required) |
-| `LLM_API_KEY` | backend | LLM provider API key | none (required) |
-| `LLM_MODEL` | backend | Model ID | `llama-3.1-8b-instant` (retired by Groq, set this explicitly) |
-| `LLM_API_BASE` | backend | Chat completions endpoint | Groq |
-| `PORT` | backend | Server port | `3000` |
-| `VITE_API_URL` | frontend | Backend URL | `http://localhost:3000` |
-
 ## API
 
 | Method | Route | Description |
@@ -113,7 +102,7 @@ Persona3d/
 | :---: | --- | :---: |
 | 1 | Basic Avatar | ✅ Done |
 | 2 | Talking Avatar | 🟡 Partially done |
-| 3 | Realistic Animation | ⬜ Not started |
+| 3 | Realistic Animation | 🟡 Partially done |
 | 4 | Interactive Persona | ⬜ Not started |
 | 5 | Advanced Persona | ⬜ Not started |
 

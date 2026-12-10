@@ -3,6 +3,7 @@ import { onMounted, onBeforeUnmount, ref } from "vue";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { SplitNode } from "three/webgpu";
 
 const props = defineProps({
   talking: Boolean,
@@ -52,6 +53,8 @@ onMounted(() => {
   let modelMeshes = [];
   // Add motion to the bones
   let spineBone, headBone;
+  let breath = 0; // For the spine
+  let headTurn = 0; // For the head
 
   loader.load(
     "/models/security_guard__rigged_3d_model.glb",
@@ -64,10 +67,11 @@ onMounted(() => {
 
       model.traverse((child) => {
         if (child.isMesh) modelMeshes.push(child);
-
-        // Get the bones' names
-        if (child.isBone) console.log(child.name);
       });
+
+      // Assign the bones
+      spineBone = model.getObjectByName("mixamorigSpine2_04");
+      headBone = model.getObjectByName("mixamorigHead_06");
 
       if (gltf.animations.length) {
         mixer = new THREE.AnimationMixer(model);
@@ -105,7 +109,19 @@ onMounted(() => {
     const delta = clock.getDelta();
     elapsed += delta;
     controls.update();
+    
+    // Remove last frame's offset
+    if (spineBone) spineBone.rotation.x -= breath;
+    if (headBone) headBone.rotation.y -= headTurn;
+
     if (mixer) mixer.update(delta);
+
+    // Add this frame's offset
+    breath = Math.sin(elapsed * 1.5) * 0.01; // One breath every 4 seconds
+    headTurn = Math.sin(elapsed * 0.5) * 0.08; // Turn head over roughly 12 seconds
+
+    if (spineBone) spineBone.rotation.x += breath;
+    if (headBone) headBone.rotation.y += headTurn;
 
     // Bob up and down while talking
     if (modelRef.value) {
