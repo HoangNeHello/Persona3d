@@ -98,7 +98,7 @@ const clearChatHistory = async() => {
 const voiceEnabled = ref(true); // Toggle flag
 // Voices option
 const voices = ref([]);
-const selectedVoice = ref("Google US English");
+const selectedVoice = ref("Microsoft David - English (United States) (en-US)");
 
 // Simple browser TTS wrapper (no external API)
 const speak = (text) => {

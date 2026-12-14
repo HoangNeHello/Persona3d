@@ -19,7 +19,7 @@ async function callLLM(messages) {
   const apiKey = process.env.LLM_API_KEY;
   const apiBase =
     process.env.LLM_API_BASE || "https://api.groq.com/openai/v1/chat/completions";
-  const model = process.env.LLM_MODEL || "llama-3.1-8b-instant";
+  const model = process.env.LLM_MODEL || "openai/gpt-oss-20b";
 
   if (!apiKey || !apiBase) {
     throw new Error("LLM_API_KEY or LLM_API_BASE not configured");
